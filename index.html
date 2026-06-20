@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What Do You Know About Blezz?</title>
+
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #7c3aed, #4f46e5);
+        }
+
+        .option-btn {
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(.answered) {
+            transform: scale(1.02);
+            cursor: pointer;
+        }
+
+        .correct {
+            background: #a7f3d0 !important;
+            border-color: #34d399 !important;
+        }
+
+        .wrong {
+            background: #fecaca !important;
+            border-color: #f87171 !important;
+        }
+
+        .answered {
+            cursor: not-allowed;
+            opacity: 0.8;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: #fff;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4">
+
+<div class="w-full max-w-lg">
+
+    <header class="text-center mb-6 text-white">
+        <h1 class="text-3xl font-bold">
+            ⚽ What Do You Know About Blezz?
+        </h1>
+        <p class="mt-2 opacity-80">
+            Test your football knowledge about Blezz!
+        </p>
+    </header>
+
+    <div id="quiz-container" class="bg-white rounded-2xl p-6 shadow-lg">
+
+        <!-- Progress Bar -->
+        <div class="mb-6">
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div id="question-section">
+            <p id="question-counter" class="text-sm font-medium mb-2 opacity-60"></p>
+
+            <h2 id="question-text" class="text-lg font-bold mb-4"></h2>
+
+            <div id="options" class="space-y-3"></div>
+
+            <button
+                id="next-btn"
+                class="hidden mt-5 w-full py-3 rounded-xl font-semibold text-white bg-purple-500 hover:bg-purple-600 transition-colors"
+                onclick="nextQuestion()">
+                Next →
+            </button>
+        </div>
+
+        <div id="result-section" class="hidden text-center py-8">
+            <p class="text-5xl mb-4">🏆</p>
+
+            <h2 id="result-title" class="text-2xl font-bold mb-2"></h2>
+
+            <p id="result-score" class="text-lg opacity-70 mb-6"></p>
+
+            <div id="result-details" class="bg-purple-50 rounded-lg p-4 mb-6"></div>
+
+            <button
+                onclick="restartQuiz()"
+                class="px-6 py-3 rounded-xl font-semibold text-white bg-purple-500 hover:bg-purple-600 transition-colors">
+                Play Again
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    // Quiz Data
+    const quizData = [
+        {
+            question: "Apa kepanjangan dari 'Blezz'?",
+            options: [
+                "Blessed Lightning Energy",
+                "Blezz Lightning Energy Zone",
+                "Blue Lightning Extreme",
+                "Blaze Energy Squad"
+            ],
+            correct: 1
+        },
+        {
+            question: "Blezz adalah pemain posisi apa?",
+            options: [
+                "Penjaga Gawang",
+                "Bek",
+                "Gelandang",
+                "Penyerang"
+            ],
+            correct: 3
+        },
+        {
+            question: "Tahun berapa Blezz memulai karir profesionalnya?",
+            options: [
+                "2015",
+                "2017",
+                "2019",
+                "2021"
+            ],
+            correct: 1
+        },
+        {
+            question: "Di klub mana Blezz bermain saat ini?",
+            options: [
+                "Manchester United",
+                "Liverpool",
+                "Arsenal",
+                "Chelsea"
+            ],
+            correct: 0
+        },
+        {
+            question: "Berapa nomor punggung Blezz?",
+            options: [
+                "7",
+                "9",
+                "10",
+                "11"
+            ],
+            correct: 1
+        },
+        {
+            question: "Apa kualitas utama Blezz sebagai pemain?",
+            options: [
+                "Kecepatan luar biasa",
+                "Teknik tinggi dan visi bermain",
+                "Kekuatan fisik",
+                "Kemampuan heading"
+            ],
+            correct: 1
+        },
+        {
+            question: "Berapa banyak gol yang telah dicetak Blezz sepanjang karirnya?",
+            options: [
+                "50+ gol",
+                "100+ gol",
+                "150+ gol",
+                "200+ gol"
+            ],
+            correct: 2
+        },
+        {
+            question: "Apa penghargaan terbesar yang telah diraih Blezz?",
+            options: [
+                "Pemain Terbaik Premier League",
+                "Penghargaan UEFA Best",
+                "Golden Ball",
+                "Ballon d'Or"
+            ],
+            correct: 3
+        },
+        {
+            question: "Negara mana yang diwakili Blezz di tingkat internasional?",
+            options: [
+                "Brasil",
+                "Argentina",
+                "Perancis",
+                "Portugal"
+            ],
+            correct: 2
+        },
+        {
+            question: "Apa gaya bermain yang paling khas dari Blezz?",
+            options: [
+                "Permainan langsung dan power",
+                "Tiki-taka dan passing",
+                "Dribbling dan kecepatan",
+                "Defensive dan counter-attack"
+            ],
+            correct: 2
+        }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+    let answers = [];
+
+    function loadQuestion() {
+        const question = quizData[currentQuestion];
+        const progress = ((currentQuestion + 1) / quizData.length) * 100;
+
+        document.getElementById('progress-fill').style.width = progress + '%';
+        document.getElementById('question-counter').textContent = `Pertanyaan ${currentQuestion + 1} dari ${quizData.length}`;
+        document.getElementById('question-text').textContent = question.question;
+
+        const optionsContainer = document.getElementById('options');
+        optionsContainer.innerHTML = '';
+
+        question.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.className = 'option-btn w-full p-4 text-left border-2 border-gray-200 rounded-xl hover:border-purple-500 transition-all';
+            button.textContent = option;
+            button.onclick = () => selectOption(index);
+            optionsContainer.appendChild(button);
+        });
+
+        document.getElementById('next-btn').classList.add('hidden');
+        answered = false;
+    }
+
+    function selectOption(index) {
+        if (answered) return;
+
+        const question = quizData[currentQuestion];
+        const buttons = document.querySelectorAll('#options .option-btn');
+        const isCorrect = index === question.correct;
+
+        answered = true;
+        answers.push({
+            question: question.question,
+            selected: question.options[index],
+            correct: question.options[question.correct],
+            isCorrect: isCorrect
+        });
+
+        if (isCorrect) {
+            score++;
+            buttons[index].classList.add('correct', 'answered');
+        } else {
+            buttons[index].classList.add('wrong', 'answered');
+            buttons[question.correct].classList.add('correct', 'answered');
+        }
+
+        buttons.forEach(btn => btn.classList.add('answered'));
+
+        document.getElementById('next-btn').classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+        currentQuestion++;
+        if (currentQuestion < quizData.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('question-section').classList.add('hidden');
+        document.getElementById('result-section').classList.remove('hidden');
+
+        const percentage = Math.round((score / quizData.length) * 100);
+
+        let title = '';
+        let emoji = '';
+
+        if (percentage === 100) {
+            title = 'Perfect! Anda adalah expert Blezz! 🌟';
+            emoji = '⭐';
+        } else if (percentage >= 80) {
+            title = 'Luar biasa! Anda tahu banyak tentang Blezz! 🚀';
+            emoji = '🔥';
+        } else if (percentage >= 60) {
+            title = 'Bagus! Pengetahuan Anda cukup baik! 👍';
+            emoji = '💪';
+        } else if (percentage >= 40) {
+            title = 'Cukup! Pelajari lebih lanjut tentang Blezz 📚';
+            emoji = '📖';
+        } else {
+            title = 'Jangan menyerah! Coba lagi dan pelajari lebih dalam! 💡';
+            emoji = '🎯';
+        }
+
+        document.getElementById('result-title').textContent = title;
+        document.getElementById('result-score').textContent = `Skor Anda: ${score}/${quizData.length} (${percentage}%)`;
+
+        const resultDetails = document.getElementById('result-details');
+        let detailsHTML = '<div class="text-left space-y-2">';
+        answers.forEach((answer, index) => {
+            const icon = answer.isCorrect ? '✅' : '❌';
+            detailsHTML += `
+                <div class="text-sm ${answer.isCorrect ? 'text-green-700' : 'text-red-700'}">
+                    <strong>${icon} Q${index + 1}:</strong> ${answer.isCorrect ? 'Benar' : 'Salah'}
+                </div>
+            `;
+        });
+        detailsHTML += '</div>';
+        resultDetails.innerHTML = detailsHTML;
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        answered = false;
+        answers = [];
+
+        document.getElementById('question-section').classList.remove('hidden');
+        document.getElementById('result-section').classList.add('hidden');
+
+        loadQuestion();
+    }
+
+    // Initialize quiz
+    loadQuestion();
+</script>
+
+</body>
+</html>
